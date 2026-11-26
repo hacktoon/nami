@@ -15,8 +15,8 @@ export function buildRegionModel(context) {
     // Generate a boolean grid (land or water)
     const { chunkRect, chunkSize, worldPoint } = context
     const typeMap = new Map()
-    const anchorMap = new Map()
-    const borderRegions = new Set()
+    const originMap = new Map()
+    const borderSet = new Set()
     // prepare fill map with fill id => fill origin
     // it's also a map of all regions
     const origins = createEvenPointSampling(chunkRect, REGION_SCALE)
@@ -25,16 +25,16 @@ export function buildRegionModel(context) {
         const [x, y] = origin
         if (! chunkRect.isEdge(origin)) {
             const regionType = id % 2 == 0
-            typeMap.set(id, regionType)  // not used
-            anchorMap.set(id, origin)
+            typeMap.set(id, regionType)
+            originMap.set(id, origin)
         }
         return [id, { origin }]  // Map entry
     }))
     // Each chunk point has a region ID
     const regionGrid = Grid.fromRect(chunkRect, () => EMPTY)
-    const fillContext = { ...context, regionGrid, borderRegions }
+    const fillContext = { ...context, regionGrid, borderSet }
     new RegionFloodFill(chunkRect, fillMap, fillContext).complete()
-    return { regionGrid, borderRegions, anchorMap, typeMap }
+    return { regionGrid, borderSet, originMap, typeMap }
 }
 
 
@@ -51,9 +51,9 @@ class RegionFloodFill extends ConcurrentFill {
     }
 
     onFill(fill, fillPoint) {
-        const { chunkRect, regionGrid, borderRegions } = fill.context
+        const { chunkRect, regionGrid, borderSet } = fill.context
         if (chunkRect.isEdge(fillPoint)) {
-            borderRegions.add(fill.id)
+            borderSet.add(fill.id)
         }
         regionGrid.set(fillPoint, fill.id)
     }

@@ -74,57 +74,6 @@ function buildLandBorders(context) {
 // }
 
 
-
-function buildRiverStretch(gate, river, erosionPoints, context) {
-    // reads the direction bitmask data and create points for chunk grid
-    const { chunk, chunkRect, worldPoint } = context
-    const { source, target, direction, isOutflow } = gate
-    let currentPoint = source
-    let prevPoint = source
-    let maxIter = 1000  // avoid infinite loops
-    while (true || maxIter > 0) {
-        prevPoint = currentPoint
-        currentPoint = getNextPoint(currentPoint, target, erosionPoints)
-        --maxIter
-        console.log(maxIter, direction.name, prevPoint, ' => ', currentPoint, ' => ', target)
-        try {
-            if (Point.equals(currentPoint, target))
-                break
-        } catch (error) {
-            console.log('ERROR', direction.name, currentPoint, target)
-            return
-        }
-    }
-}
-
-
-function getNextPoint(source, target, erosionPoints) {
-    const [sx, sy] = source
-    const [tx, ty] = target
-    const candidates = []
-    const add = (direction) => {
-        const candidate = Point.atDirection(source, direction)
-        // console.log(candidate, source);
-        // console.log('candidate:', candidate, erosionPoints.has(candidate))
-        const notReached = Point.differs(candidate, target)
-        const insideErosionPath = erosionPoints.has(candidate)
-        if (notReached) {
-            candidates.push(candidate)
-        }
-    }
-    if (sx < tx) add(Direction.EAST)
-    if (sx > tx) add(Direction.WEST)
-    if (sy < ty) add(Direction.SOUTH)
-    if (sy > ty) add(Direction.NORTH)
-    if (sx < tx && sy < ty) add(Direction.SOUTHEAST)
-    if (sx > tx && sy < ty) add(Direction.SOUTHWEST)
-    if (sx < tx && sy > ty) add(Direction.NORTHEAST)
-    if (sx > tx && sy > ty) add(Direction.NORTHWEST)
-    return Random.choiceFrom(candidates)
-}
-
-
-
 function buildTypeGrid(erosionPoints, context) {
     // Add channel/river margins to some chunk corner points
     const { world, worldPoint, chunk, chunkRect, chunkSize } = context

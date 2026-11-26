@@ -78,7 +78,6 @@ function getNextPoint(source, target, context) {
     const add = (direction) => {
         const candidate = Point.atDirection(source, direction)
         const isEdge = chunkRect.isEdge(candidate)
-        const isCorner = chunkRect.isCorner(candidate)
         const isTarget = Point.equals(candidate, target)
         if (isTarget || ! isEdge )
             candidates.push(candidate)
@@ -93,35 +92,4 @@ function getNextPoint(source, target, context) {
     if (sx > tx && sy > ty) add(Direction.NORTHWEST)
     return Random.choiceFrom(candidates)
 }
-
-
-
-
-
-
-// function generateFlowPath(context, source, target, direction) {
-//     const {chunkRect, pointMaskMap} = context
-//     const deltaX = Math.abs(source[0] - target[0])
-//     const deltaY = Math.abs(source[1] - target[1])
-//     const fixedAxis = deltaX > deltaY ? 0 : 1  // 0 for x, 1 for y
-//     const displacedAxis = fixedAxis === 0 ? 1 : 0
-//     // distance between source and target to fill with path
-//     const size = Math.abs(target[fixedAxis] - source[fixedAxis])
-//     const points = [source]
-//     let current = source
-//     pointMaskMap.set(target, direction.id)
-//     const [tx, ty] = target
-//     while (Point.differs(current, target)) {
-//         let [x, y] = current
-//         const [cx, cy] = current
-//         if (Random.chance(.8))
-//             x = cx > tx ? cx - 1 : (cx < tx ? cx + 1 : cx)
-//         if (Random.chance(.8))
-//             y = cy > ty ? cy - 1 : (cy < ty ? cy + 1 : cy)
-//         // console.log(current);
-//         current = [x, y]
-//         pointMaskMap.set(current, direction.id)
-//     }
-//     return points
-// }
 
