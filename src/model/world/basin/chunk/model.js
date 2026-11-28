@@ -1,12 +1,12 @@
 import { Point } from '/src/lib/math/point'
 import { PointSet } from '/src/lib/math/point/set'
 import { Direction } from '/src/lib/math/direction'
+import { Rect } from '/src/lib/math/rect'
 import { Random } from '/src/lib/random'
 import { Grid } from '/src/lib/grid'
 
-import { buildErosionGatePoints, buildErosionPoints } from './erosion'
+import { buildRoutePoints, buildErosionPoints } from './erosion'
 // import { buildRegionModel } from './region'
-import { buildRivers } from './fill'
 
 
 export const TYPE_LAND = 1
@@ -18,14 +18,34 @@ export const TYPE_CHANNEL_SIDE = 6
 
 
 export function buildModel(context) {
-    const gates = buildErosionGatePoints(context)
+    const noise = buildNoiseMask(context)
+    const gates = buildRoutePoints(context)
     const erosionPoints = buildErosionPoints(gates, context)
     // const rivers = buildRivers(gates, context)
     // const landBorders = buildLandBorders(context)
     // const cornerMargins = buildCornerMargins(context)
     const type = buildTypeGrid(erosionPoints, context)
-    return { type, erosion: erosionPoints, gates }
+    return { type, erosion: erosionPoints, gates, noise }
 }
+
+
+
+function buildNoiseMask(context) {
+    // Generate a boolean grid (land or water)
+    const {worldPoint, world, rect, chunkRect} = context
+    const relativePoint = Point.multiplyScalar(worldPoint, chunkRect.width)
+    const noiseRect = Rect.multiply(rect, chunkRect.width)
+    return Grid.fromRect(chunkRect, chunkPoint => {
+        return 0
+        const [x, y] = chunkPoint
+        const noisePoint = Point.plus(relativePoint, chunkPoint)
+        const noise = world.noise.get4DChunkGrained(noiseRect, noisePoint)
+        if (chunkRect.isEdge(chunkPoint)) return 0
+        return noise > .3 && noise < .8 ? 1 : 0
+        return (x+y) % 2 == 0 ? 0 : 1
+    })
+}
+
 
 
 function buildLandBorders(context) {

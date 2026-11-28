@@ -35,6 +35,7 @@ export class BasinChunk {
             type: this.#model.type.get(chunkPoint),
             gates: this.#model.gates,
             erosion: this.#model.erosion,
+            noise: this.#model.noise.get(chunkPoint),
         }
     }
 
@@ -53,7 +54,7 @@ export class BasinChunk {
                 const chunkPoint = [y, x]
                 const ySize = y * chunkTileSize
                 let chunkCanvasPoint = Point.plus(canvasPoint, [ySize, xSize])
-                const { type, erosion } = this.get(chunkPoint)
+                const { type, erosion, noise } = this.get(chunkPoint)
                 // const blocked = model.blocked.get(chunkPoint)
                 // const region = model.regionModel.regionGrid.get(chunkPoint)
                 let color = Color.fromHex(COLOR_MAP[type])
@@ -62,6 +63,7 @@ export class BasinChunk {
                         color = color.darken(50)
                     }
                 }
+                // color = noise == 1 ? Color.BLACK : color
                 canvas.rect(chunkCanvasPoint, chunkTileSize, color.toHex())
                 // const regionColor = regionColorMap.get(region).average(color).average(color).toHex()
                 // const regionColor = region % 2 == 0 ? '#000' : color.toHex()

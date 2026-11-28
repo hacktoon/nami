@@ -18,26 +18,27 @@ export function midpointDisplacement(rect, source, target, variance, callback) {
     function generateMidpoint(p1, p2, variance) {
         const [x1, y1] = p1
         const [x2, y2] = p2
+        // get midpoint
+        const mx = (x1 + x2) / 2
+        const my = (y1 + y2) / 2
         // direction vector is a subtraction
         const dx = x2 - x1
         const dy = y2 - y1
         // get perpendicular vector: (-dy, dx) or (dy, -dx)
-        const [nx, ny] = Random.choice([-dy, dx], [dy, -dx])
+        const [nx, ny] = [-dy, dx]
         // magnitude of vector length
         const size = Math.hypot(nx, ny)
         const offset = Random.floatRange(-variance, variance)
         // convert to 0..1 scale
         const px = (nx / size) * offset
         const py = (ny / size) * offset
-        // get midpoint
-        const mx = (x1 + x2) / 2
-        const my = (y1 + y2) / 2
         // limit the range
         const x = clamp(Math.floor(mx + px), 1, rect.width - 2)
         const y = clamp(Math.floor(my + py), 1, rect.height - 2)
         return [x, y]
     }
 
+    // console.log(`source=${source}, target=${target}`)
     recurse(source, target, variance)
 }
 

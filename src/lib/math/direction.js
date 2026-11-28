@@ -18,9 +18,12 @@ const W_ID      = 7
 const NW_ID     = 8
 
 
+const CARDINAL_IDS = [N_ID, S_ID, E_ID, W_ID]
+const DIAGONAL_IDS = [NE_ID, NW_ID, SE_ID, SW_ID]
+
 // these id counts starts from north, clockwise
 const DIRECTIONS = {
-    CENTER: {
+    CENTER: Object.freeze({
         id: CENTER_ID,
         code: 0,
         shortName: 'C',
@@ -28,8 +31,8 @@ const DIRECTIONS = {
         symbol: 'o',
         axis: [0,  0],
         components: [CENTER_ID]
-    },
-    NORTH: {
+    }),
+    NORTH: Object.freeze({
         id: N_ID,
         code: 1,
         shortName: 'N',
@@ -37,8 +40,8 @@ const DIRECTIONS = {
         symbol: '\u2191',
         axis: [0, -1],
         components: [N_ID]
-    },
-    NORTHEAST: {
+    }),
+    NORTHEAST: Object.freeze({
         id: NE_ID,
         code: 2,
         shortName: 'NE',
@@ -46,8 +49,8 @@ const DIRECTIONS = {
         symbol: '\u2197',
         axis: [1, -1],
         components: [N_ID, E_ID]
-    },
-    EAST: {
+    }),
+    EAST: Object.freeze({
         id: E_ID,
         code: 4,
         shortName: 'E',
@@ -55,8 +58,8 @@ const DIRECTIONS = {
         symbol: '\u2192',
         axis: [1,  0],
         components: [E_ID]
-    },
-    SOUTHEAST: {
+    }),
+    SOUTHEAST: Object.freeze({
         id: SE_ID,
         code: 8,
         shortName: 'SE',
@@ -64,8 +67,8 @@ const DIRECTIONS = {
         symbol: '\u2198',
         axis: [1,  1],
         components: [S_ID, E_ID]
-    },
-    SOUTH: {
+    }),
+    SOUTH: Object.freeze({
         id: S_ID,
         code: 16,
         shortName: 'S',
@@ -73,8 +76,8 @@ const DIRECTIONS = {
         symbol: '\u2193',
         axis: [0,  1],
         components: [S_ID]
-    },
-    SOUTHWEST: {
+    }),
+    SOUTHWEST: Object.freeze({
         id: SW_ID,
         code: 32,
         shortName: 'SW',
@@ -82,8 +85,8 @@ const DIRECTIONS = {
         symbol: '\u2199',
         axis: [-1,  1],
         components: [S_ID, W_ID]
-    },
-    WEST: {
+    }),
+    WEST: Object.freeze({
         id: W_ID,
         code: 64,
         shortName: 'W',
@@ -91,8 +94,8 @@ const DIRECTIONS = {
         symbol: '\u2190',
         axis: [-1,  0],
         components: [W_ID]
-    },
-    NORTHWEST: {
+    }),
+    NORTHWEST: Object.freeze({
         id: NW_ID,
         code: 128,
         shortName: 'NW',
@@ -100,37 +103,37 @@ const DIRECTIONS = {
         symbol: '\u2196',
         axis: [-1, -1],
         components: [N_ID, W_ID]
-    },
+    }),
 }
 
 
-// map a diagonal X to its neighbors and its diagonal direction back to X
+// map a diagonal point X to its orthogonal neighbors and its direction back to X
 const DIAGONAL_NEIGHBORS = new Map([
-    [NE_ID, [{E_ID: DIRECTIONS.NORTHWEST}, {N_ID: DIRECTIONS.SOUTHEAST}]],
-    [NW_ID, [{W_ID: DIRECTIONS.NORTHEAST}, {N_ID: DIRECTIONS.SOUTHWEST}]],
-    [SE_ID, [{E_ID: DIRECTIONS.SOUTHWEST}, {S_ID: DIRECTIONS.NORTHEAST}]],
-    [SW_ID, [{W_ID: DIRECTIONS.SOUTHEAST}, {S_ID: DIRECTIONS.NORTHWEST}]],
+    [NE_ID, [{[E_ID]: DIRECTIONS.NORTHWEST}, {[N_ID]: DIRECTIONS.SOUTHEAST}]],
+    [NW_ID, [{[W_ID]: DIRECTIONS.NORTHEAST}, {[N_ID]: DIRECTIONS.SOUTHWEST}]],
+    [SE_ID, [{[E_ID]: DIRECTIONS.SOUTHWEST}, {[S_ID]: DIRECTIONS.NORTHEAST}]],
+    [SW_ID, [{[W_ID]: DIRECTIONS.SOUTHEAST}, {[S_ID]: DIRECTIONS.NORTHWEST}]],
 ])
 
 
 // map an axis pair to its direction
-const AXIS_MAP = new Map([
-    [-1, new Map([
-        [-1, DIRECTIONS.NORTHWEST],
-        [ 0, DIRECTIONS.WEST],
-        [ 1, DIRECTIONS.SOUTHWEST],
-    ])],
-    [0, new Map([
-        [-1, DIRECTIONS.NORTH],
-        [ 0, DIRECTIONS.CENTER],
-        [ 1, DIRECTIONS.SOUTH],
-    ])],
-    [1, new Map([
-        [-1, DIRECTIONS.NORTHEAST],
-        [ 0, DIRECTIONS.EAST     ],
-        [ 1, DIRECTIONS.SOUTHEAST]
-    ])],
-])
+const AXIS_MAP = Object.freeze({
+    [-1]: Object.freeze({
+        [-1]: DIRECTIONS.NORTHWEST,
+        [ 0]: DIRECTIONS.WEST,
+        [ 1]: DIRECTIONS.SOUTHWEST,
+    }),
+    [0]: Object.freeze({
+        [-1]: DIRECTIONS.NORTH,
+        [ 0]: DIRECTIONS.CENTER,
+        [ 1]: DIRECTIONS.SOUTH,
+    }),
+    [1]: Object.freeze({
+        [-1]: DIRECTIONS.NORTHEAST,
+        [ 0]: DIRECTIONS.EAST     ,
+        [ 1]: DIRECTIONS.SOUTHEAST
+    }),
+})
 
 
 const DIRECTION_MAP = (() => {
@@ -167,13 +170,11 @@ export class Direction {
 
     static fromId(id) { return DIRECTION_MAP[id] }
 
-    static fromAxis(x, y) { return AXIS_MAP.get(x).get(y) }
+    static fromAxis(x, y) { return AXIS_MAP[x][y] }
 
-    static getName(direction) { return DIRECTION_MAP[direction.id].name }
-
-    static getSymbol(direction) { return DIRECTION_MAP[direction.id].symbol }
-
-    static getComponents(direction) { return DIRECTION_MAP[direction.id].components }
+    static getComponents(direction) {
+        return direction.components.map(id => Direction.fromId(id))
+    }
 
     static getAll() { return ALL }
 
@@ -189,19 +190,15 @@ export class Direction {
     }
 
     static equals(d1, d2) {
-        return d1.id == d2.id
+        return d1.id === d2.id
     }
 
-    static isCardinal(direction) {
-        return [N_ID, E_ID, S_ID, W_ID].includes(direction.id)
-    }
+    // static isCardinal(direction) {
+    //     return [N_ID, E_ID, S_ID, W_ID].includes(direction.id)
+    // }
 
     static isDiagonal(direction) {
-        return [NE_ID, NW_ID, SE_ID, SW_ID].includes(direction.id)
-    }
-
-    static getComponents(direction) {
-        return direction.components.map(dir => Direction.fromId(dir))
+        return DIAGONAL_IDS.includes(direction.id)
     }
 
     static getDiagonalNeighbors() {
