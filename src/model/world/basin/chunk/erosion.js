@@ -17,7 +17,8 @@ export function buildRoutePoints(baseContext) {
     const { world, worldPoint, chunk, chunkRect } = baseContext
     const basin = world.basin.get(worldPoint)
     const routes = []
-    const targetMidPoint = buildChunkMidpoint(chunkRect)
+    // const targetMidPoint = buildChunkMidpoint(chunkRect)
+    const midPoint = buildChunkMidpoint(chunkRect)
     for (let direction of basin.directions) {
         const parentPoint = Point.atDirection(worldPoint, direction)
         const sideBasin = world.basin.get(parentPoint)
@@ -29,7 +30,6 @@ export function buildRoutePoints(baseContext) {
             if (coord > 0) return chunk.size - 1  // +1 means SOUTH or WEST
             return avgJoint  //  0 means any value at chunk side
         })
-        const midPoint = buildChunkMidpoint(chunkRect)
         // current gate is same as the basin flow, so route is from midpoint to gate
         const isOutflow = basin.erosion.id == direction.id
         let source = isOutflow ? midPoint : gatePoint
@@ -46,15 +46,12 @@ export function buildErosionPoints(routes, context) {
     // reads the direction bitmask data and create points for chunk grid
     const { chunkSize, chunkRect, worldPoint } = context
     const points = new PointSet(chunkRect)
+    // if (! (worldPoint[0] == 37 && worldPoint[1] == 37)) return points
     for (let { source, target } of routes) {
-        const meander = chunkSize / 2
-        midpointDisplacement(chunkRect, source, target, meander, point => {
-            points.add(point)
-        })
-    }
-    // if (worldPoint[0] == 37 && worldPoint[1] == 37) {
-
-    // }
+            midpointDisplacement(chunkRect, source, target, point => {
+                points.add(point)
+            })
+        }
     return points
 }
 
