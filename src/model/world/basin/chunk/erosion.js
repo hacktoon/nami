@@ -50,6 +50,9 @@ export function buildErosionPoints(routes, context) {
     for (let { source, target } of routes) {
             midpointDisplacement(chunkRect, source, target, point => {
                 points.add(point)
+                Point.adjacents(point, side => {
+                    points.add(side)
+                })
             })
         }
     return points

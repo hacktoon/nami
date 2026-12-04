@@ -44,14 +44,14 @@ export function buildBasinModel(context) {
     // used to detect erosion/channels passing on neighbor diagonals
     // init grid of basin base information
     const basins = initBasins(context)
-    model.type = buildTypeMap(context, basins)
+    model.type = buildTypeMap(basins, context)
     model.basin = buildBasinGrid(basins, model, context)
     const riverSources = buildRiverSources(model, context)
     const pointMap = buildRiverPointMap(riverSources, model, context)
     // init id grid for later use
     model.riverMap = buildRiverMap(pointMap, context)
     model.riverNames = buildNameMap(riverSources)
-    model.riverStretchMap = buildStretchMap(pointMap, context)
+    model.stretchMap = buildStretchMap(pointMap, context)
     return model
 }
 
@@ -81,7 +81,7 @@ function initBasins(context) {
 }
 
 
-function buildTypeMap(context, basins) {
+function buildTypeMap(basins, context) {
     const { world } = context
     const typeMap = new Map()
     for (let { basinId, point, opposite } of basins) {

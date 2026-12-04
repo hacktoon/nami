@@ -35,13 +35,13 @@ export class BasinLayer {
     }
 
     getRivers(point) {
-        const { riverMap, riverStretchMap } = this.#model
+        const { riverMap, stretchMap } = this.#model
         const rivers = []
         const directions = this.#model.erosionDirectionBitmask.get(point)
         const riverDirections = directions.filter(dir => riverMap.has(point, dir))
         for (let direction of riverDirections) {
             const id = riverMap.get(point, direction)
-            const stretchId = riverStretchMap.get(point, direction)
+            const stretchId = stretchMap.get(point, direction)
             const stretch = Stretch.parse(stretchId)
             rivers.push({ id, direction, stretch })
         }
