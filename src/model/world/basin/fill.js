@@ -2,10 +2,9 @@ import { ConcurrentFill } from '/src/lib/floodfill/concurrent'
 import { Direction } from '/src/lib/math/direction'
 import { Point } from '/src/lib/math/point'
 
-import { Basin } from './type'
+import { Basin, DiffuseBasin } from './type'
 
 
-const NO_BASIN_ID = null
 const FILL_CHANCE = .2
 const FILL_GROWTH = 3
 
@@ -38,7 +37,11 @@ export class LandBasinFill extends ConcurrentFill {
     isEmpty(fill, fillPoint, parentPoint) {
         const { world, model, basinGrid } = fill.context
         const basin = Basin.parse(model.type.get(fill.id))
-        if (basinGrid.get(fillPoint) !== NO_BASIN_ID)
+        const parentErosion = Direction.fromId(model.erosion.get(parentPoint))
+        const fillOpposite = Point.directionBetween(fillPoint, parentPoint)
+        if (Direction.equals(fillOpposite, parentErosion))
+            return false
+        if (basinGrid.get(fillPoint) !== DiffuseBasin.id)
             return false
         // avoid erosion flow on land borders
         if (world.surface.isBorder(fillPoint))
@@ -103,8 +106,8 @@ export class WaterBasinFill extends ConcurrentFill {
     }
 
     isEmpty(fill, point) {
-        const { world, model, basinGrid } = fill.context
-        const basinIsEmpty = basinGrid.get(point) === NO_BASIN_ID
+        const { world, basinGrid } = fill.context
+        const basinIsEmpty = basinGrid.get(point) === DiffuseBasin.id
         const isWater = world.surface.isWater(point)
         return isWater && basinIsEmpty
     }
@@ -117,5 +120,25 @@ export class WaterBasinFill extends ConcurrentFill {
         })
         model.erosion.set(fillPoint, upstream.id)
         basinGrid.set(fillPoint, fill.id)
+    }
+}
+
+
+
+function _setCorners(world, model, fillPoint, direction) {
+    if (!Direction.isDiagonal(direction))
+        return
+    for (let sideDirection of Direction.getComponents(direction)) {
+        const sidePoint = Point.atDirection(fillPoint, sideDirection)
+        // mirror directions in one axis  '/'  =>  '\'
+        const [ax, ay] = direction.axis
+        const x = sideDirection.axis[0] == 0 ? ax : -ax
+        const y = sideDirection.axis[1] == 0 ? ay : -ay
+        const sideCornerDir = Direction.fromAxis(x, y)
+        if (world.surface.isWater(fillPoint)) {
+            model.waterCorner .add(sidePoint, sideCornerDir)
+        } else {
+            model.riverCorner .add(sidePoint, sideCornerDir)
+        }
     }
 }

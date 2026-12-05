@@ -9,6 +9,16 @@ export class Basin {
 }
 
 
+
+
+export class DiffuseBasin extends Basin {
+    static id = -1
+    static name = 'Diffuse'
+    static reach = Infinity
+    static color = Color.fromHex('#c7a7a7')
+}
+
+
 export class ExorheicBasin extends Basin {
     static id = 0
     static name = 'Exorheic river'

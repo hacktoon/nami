@@ -20,6 +20,7 @@ import {
     EndorheicLakeBasin,
     ExorheicBasin,
     OceanBasin,
+    DiffuseBasin,
 } from './type'
 
 
@@ -112,7 +113,7 @@ function buildBasinGrid(basins, model, context) {
             waterFillMap.set(basinId, fillData)
         }
     }
-    const basinGrid = Grid.fromRect(rect, () => NO_BASIN_ID)
+    const basinGrid = Grid.fromRect(rect, () => DiffuseBasin.id)
     const fillContext = { ...context, model, basinGrid }
     // Start flood fills from each border, both land && water
     new LandBasinFill(rect, landFillMap, fillContext).complete()

@@ -30,7 +30,8 @@ const DIRECTIONS = {
         name: 'CENTER',
         symbol: 'o',
         axis: [0,  0],
-        components: [CENTER_ID]
+        components: [CENTER_ID],
+        opposite: CENTER_ID
     }),
     NORTH: Object.freeze({
         id: N_ID,
@@ -39,7 +40,8 @@ const DIRECTIONS = {
         name: 'NORTH',
         symbol: '\u2191',
         axis: [0, -1],
-        components: [N_ID]
+        components: [NE_ID, NW_ID],
+        opposite: S_ID
     }),
     NORTHEAST: Object.freeze({
         id: NE_ID,
@@ -48,7 +50,8 @@ const DIRECTIONS = {
         name: 'NORTHEAST',
         symbol: '\u2197',
         axis: [1, -1],
-        components: [N_ID, E_ID]
+        components: [N_ID, E_ID],
+        opposite: SW_ID
     }),
     EAST: Object.freeze({
         id: E_ID,
@@ -57,7 +60,8 @@ const DIRECTIONS = {
         name: 'EAST',
         symbol: '\u2192',
         axis: [1,  0],
-        components: [E_ID]
+        components: [NE_ID, SE_ID],
+        opposite: W_ID
     }),
     SOUTHEAST: Object.freeze({
         id: SE_ID,
@@ -66,7 +70,8 @@ const DIRECTIONS = {
         name: 'SOUTHEAST',
         symbol: '\u2198',
         axis: [1,  1],
-        components: [S_ID, E_ID]
+        components: [S_ID, E_ID],
+        opposite: NW_ID
     }),
     SOUTH: Object.freeze({
         id: S_ID,
@@ -75,7 +80,8 @@ const DIRECTIONS = {
         name: 'SOUTH',
         symbol: '\u2193',
         axis: [0,  1],
-        components: [S_ID]
+        components: [SW_ID, SE_ID],
+        opposite: N_ID
     }),
     SOUTHWEST: Object.freeze({
         id: SW_ID,
@@ -84,7 +90,8 @@ const DIRECTIONS = {
         name: 'SOUTHWEST',
         symbol: '\u2199',
         axis: [-1,  1],
-        components: [S_ID, W_ID]
+        components: [S_ID, W_ID],
+        opposite: NE_ID
     }),
     WEST: Object.freeze({
         id: W_ID,
@@ -93,7 +100,8 @@ const DIRECTIONS = {
         name: 'WEST',
         symbol: '\u2190',
         axis: [-1,  0],
-        components: [W_ID]
+        components: [NW_ID, SW_ID],
+        opposite: E_ID
     }),
     NORTHWEST: Object.freeze({
         id: NW_ID,
@@ -102,7 +110,8 @@ const DIRECTIONS = {
         name: 'NORTHWEST',
         symbol: '\u2196',
         axis: [-1, -1],
-        components: [N_ID, W_ID]
+        components: [N_ID, W_ID],
+        opposite: SE_ID
     }),
 }
 
@@ -174,6 +183,10 @@ export class Direction {
 
     static getComponents(direction) {
         return direction.components.map(id => Direction.fromId(id))
+    }
+
+    static getOpposite(direction) {
+        return Direction.fromId(direction.opposite)
     }
 
     static getAll() { return ALL }
