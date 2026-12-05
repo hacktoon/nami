@@ -25,8 +25,8 @@ export function midpointDisplacement(rect, source, target, callback) {
         const dy = Math.abs(y2 - y1)
         const avgX = Math.round((x1 + x2) / 2)
         const avgY = Math.round((y1 + y2) / 2)
-        const fromRange = (avg, baseOffset) => {
-            const offset = Math.max(1, baseOffset)
+        const fromRange = (avg, delta) => {
+            const offset = Math.max(1, delta)
             return Random.int(
                 Math.max(avg - offset, MIN),
                 Math.min(avg + offset, MAX)

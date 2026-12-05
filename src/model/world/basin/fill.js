@@ -119,21 +119,3 @@ export class WaterBasinFill extends ConcurrentFill {
         basinGrid.set(fillPoint, fill.id)
     }
 }
-
-
-// function _setCorners(world, model, fillPoint, direction) {
-//     if (!Direction.isDiagonal(direction))
-//         return
-//     for (let sideDirection of Direction.getComponents(direction)) {
-//         const sidePoint = Point.atDirection(fillPoint, sideDirection)
-//         // mirror directions in one axis  '/'  =>  '\'
-//         const x = sideDirection.axis[0] == 0 ? direction.axis[0] : -1 * direction.axis[0]
-//         const y = sideDirection.axis[1] == 0 ? direction.axis[1] : -1 * direction.axis[1]
-//         const sideCornerDir = Direction.fromAxis(x, y)
-//         if (world.surface.isWater(fillPoint)) {
-//             model.waterCorner .add(sidePoint, sideCornerDir)
-//         } else {
-//             model.riverCorner .add(sidePoint, sideCornerDir)
-//         }
-//     }
-// }

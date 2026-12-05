@@ -8,7 +8,7 @@ import { PointSet } from '/src/lib/math/point/set'
 
 const EROSION = 1
 const MIDDLE_OFFSET = 1  // used to avoid midpoints on middle
-const MIDPOINT_RATE = .4  // random point in 40% of chunkrect area around center point
+const MIDPOINT_RATE = .5  // random point in 40% of chunkrect area around center point
 
 
 export function buildRoutePoints(baseContext) {
@@ -17,7 +17,6 @@ export function buildRoutePoints(baseContext) {
     const { world, worldPoint, chunk, chunkRect } = baseContext
     const basin = world.basin.get(worldPoint)
     const routes = []
-    // const targetMidPoint = buildChunkMidpoint(chunkRect)
     const midPoint = buildChunkMidpoint(chunkRect)
     for (let direction of basin.directions) {
         const parentPoint = Point.atDirection(worldPoint, direction)
@@ -35,8 +34,6 @@ export function buildRoutePoints(baseContext) {
         let source = isOutflow ? midPoint : gatePoint
         let target = isOutflow ? gatePoint : midPoint
         routes.push({ source, target, direction, isOutflow })
-        // if (! isOutflow)
-        //     routes.push({ midPoint, targetMidPoint, direction, isOutflow })
     }
     return routes
 }
@@ -44,18 +41,38 @@ export function buildRoutePoints(baseContext) {
 
 export function buildErosionPoints(routes, context) {
     // reads the direction bitmask data and create points for chunk grid
-    const { chunkSize, chunkRect, worldPoint } = context
+    const { world, chunkRect, worldPoint } = context
     const points = new PointSet(chunkRect)
     // if (! (worldPoint[0] == 37 && worldPoint[1] == 37)) return points
-    for (let { source, target } of routes) {
-            midpointDisplacement(chunkRect, source, target, point => {
-                points.add(point)
-                Point.adjacents(point, side => {
-                    points.add(side)
-                })
-            })
-        }
+    const basin = world.basin.get(worldPoint)
+    for (let route of routes) {
+        const { source, target } = route
+        midpointDisplacement(chunkRect, source, target, point => {
+            points.add(point)
+            if (basin.isDivide) return
+            expandErosionPoints(points, point, context)
+        })
+    }
     return points
+}
+
+
+function expandErosionPoints(points, point, context) {
+    // reads the direction bitmask data and create points for chunk grid
+    const { world, chunkRect, worldPoint } = context
+    const isBorder = world.surface.isBorder(worldPoint)
+    const [wpx, wpy] = worldPoint
+    const odd = (wpx + wpy) % 2 === 0
+    if (isBorder || odd) {
+        Point.adjacents(point, side => {
+            if (isBorder) {
+                points.add(side)
+                return
+            }
+            if (! chunkRect.isEdge(point) && Random.chance(.5))
+                points.add(side)
+        })
+    }
 }
 
 
@@ -171,3 +188,21 @@ function getNextPoint(source, target, context) {
     return Random.choiceFrom(candidates)
 }
 
+
+
+// function _setCorners(world, model, fillPoint, direction) {
+//     if (!Direction.isDiagonal(direction))
+//         return
+//     for (let sideDirection of Direction.getComponents(direction)) {
+//         const sidePoint = Point.atDirection(fillPoint, sideDirection)
+//         // mirror directions in one axis  '/'  =>  '\'
+//         const x = sideDirection.axis[0] == 0 ? direction.axis[0] : -1 * direction.axis[0]
+//         const y = sideDirection.axis[1] == 0 ? direction.axis[1] : -1 * direction.axis[1]
+//         const sideCornerDir = Direction.fromAxis(x, y)
+//         if (world.surface.isWater(fillPoint)) {
+//             model.waterCorner .add(sidePoint, sideCornerDir)
+//         } else {
+//             model.riverCorner .add(sidePoint, sideCornerDir)
+//         }
+//     }
+// }
