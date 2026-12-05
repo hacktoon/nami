@@ -42,8 +42,8 @@ export class Rect {
     }
 
     isInsideEdge(point) {
-        const x = point[0] > 0 && point[0] <= this.width
-        const y = point[1] > 0 && point[1] <= this.height
+        const x = point[0] > 0 && point[0] < this.width - 1
+        const y = point[1] > 0 && point[1] < this.height - 1
         return x && y
     }
 

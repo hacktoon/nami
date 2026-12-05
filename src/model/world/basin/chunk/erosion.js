@@ -66,8 +66,9 @@ function expandErosionPoints(points, point, context) {
     if (isBorder || odd) {
         Point.adjacents(point, side => {
             if (! chunkRect.isInsideEdge(side)) return
-            if (Random.chance(.5)) return
-            points.add(side)
+            if (Random.chance(.5)) {
+                points.add(side)
+            }
         })
     }
 }
