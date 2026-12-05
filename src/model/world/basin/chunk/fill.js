@@ -10,6 +10,38 @@ const FILL_GROWTH = 3
 
 
 
+function buildFillPoints(erosionPoints, gate, context) {
+    // reads the direction bitmask data and create points for chunk grid
+    const { chunk, chunkRect, worldPoint } = context
+    const { source } = gate
+    const fillGrid = Grid.fromRect(chunkRect, () => null)
+    const fillContext = { ...context, fillGrid, gate, erosionPoints }
+    // console.log(river.direction.name, source, target, isOutflow)
+    new ErosionFill(source, fillContext).complete()
+}
+
+
+export class ErosionFill extends ConcurrentFill {
+    getChance(fill) { return .1 }
+    getGrowth(fill) { return 2 }
+
+    onFill(fill, fillPoint, parentPoint) {
+        const { fillGrid } = fill.context
+        fillGrid.set(fillPoint, EROSION)
+    }
+
+    getNeighbors(fill, parentPoint) {
+        return Point.around(parentPoint)
+    }
+
+    isEmpty(fill, fillPoint, parentPoint) {
+        const { world, fillGrid, erosionPoints } = fill.context
+        const empty = fillGrid.get(fillPoint) == null
+        return empty
+    }
+}
+
+
 // export function buildRivers(gates, context) {
 //     // reads the direction bitmask data and create points for chunk grid
 //     const { world, chunk, chunkRect, worldPoint } = context

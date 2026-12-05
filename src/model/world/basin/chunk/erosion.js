@@ -14,10 +14,10 @@ const MIDPOINT_RATE = .5  // random point in 40% of chunkrect area around center
 export function buildRoutePoints(baseContext) {
     // Each chunk has routes on its sides. A gate connects two chunks
     // and is the same for both by averaging its joints
-    const { world, worldPoint, chunk, chunkRect } = baseContext
+    const { world, worldPoint, chunk, chunkSize } = baseContext
     const basin = world.basin.get(worldPoint)
     const routes = []
-    const midPoint = buildChunkMidpoint(chunkRect)
+    const midPoint = buildChunkMidpoint(chunkSize)
     for (let direction of basin.directions) {
         const parentPoint = Point.atDirection(worldPoint, direction)
         const sideBasin = world.basin.get(parentPoint)
@@ -61,23 +61,20 @@ function expandErosionPoints(points, point, context) {
     // reads the direction bitmask data and create points for chunk grid
     const { world, chunkRect, worldPoint } = context
     const isBorder = world.surface.isBorder(worldPoint)
-    const [wpx, wpy] = worldPoint
-    const odd = (wpx + wpy) % 2 === 0
+    const [x, y] = worldPoint
+    const odd = (x + y) % 2 === 0
     if (isBorder || odd) {
         Point.adjacents(point, side => {
-            if (isBorder) {
-                points.add(side)
-                return
-            }
-            if (! chunkRect.isEdge(point) && Random.chance(.5))
-                points.add(side)
+            if (! chunkRect.isInsideEdge(side)) return
+            if (Random.chance(.5)) return
+            points.add(side)
         })
     }
 }
 
 
-function buildChunkMidpoint(chunkRect) {
-    const centerIndex = Math.floor(chunkRect.width / 2)
+function buildChunkMidpoint(chunkSize) {
+    const centerIndex = Math.floor(chunkSize / 2)
     // select random point in 60% of chunkrect area around center point
     const offset = Math.floor(centerIndex * MIDPOINT_RATE)
     const randX = Random.int(-offset, offset)
@@ -89,103 +86,6 @@ function buildChunkMidpoint(chunkRect) {
     const x = centerIndex + (randX != 0 ? randX : midRandX)
     const y = centerIndex + (randY != 0 ? randY : midRandY)
     return [x, y]
-}
-
-// TODO: mark borders while tracing path to avoid rivers joining on diagonals
-
-export function buildErosionPoints_old(routes, context) {
-    // reads the direction bitmask data and create points for chunk grid
-    const { world, chunkRect, worldPoint } = context
-    const gateMap = new Map(routes.map(gate => [gate.direction.id, gate]))
-    const erosionPoints = new PointSet(chunkRect)
-    const basin = world.basin.get(worldPoint)
-    for (let direction of basin.directions) {
-        const gate = gateMap.get(direction.id)
-        buildWalkPoints(erosionPoints, gate, context)
-    }
-    return erosionPoints
-}
-
-
-function buildFillPoints(erosionPoints, gate, context) {
-    // reads the direction bitmask data and create points for chunk grid
-    const { chunk, chunkRect, worldPoint } = context
-    const { source } = gate
-    const fillGrid = Grid.fromRect(chunkRect, () => null)
-    const fillContext = { ...context, fillGrid, gate, erosionPoints }
-    // console.log(river.direction.name, source, target, isOutflow)
-    new ErosionFill(source, fillContext).complete()
-}
-
-
-export class ErosionFill extends ConcurrentFill {
-    getChance(fill) { return .1 }
-    getGrowth(fill) { return 2 }
-
-    onFill(fill, fillPoint, parentPoint) {
-        const { fillGrid } = fill.context
-        fillGrid.set(fillPoint, EROSION)
-    }
-
-    getNeighbors(fill, parentPoint) {
-        return Point.around(parentPoint)
-    }
-
-    isEmpty(fill, fillPoint, parentPoint) {
-        const { world, fillGrid, erosionPoints } = fill.context
-        const empty = fillGrid.get(fillPoint) == null
-        return empty
-    }
-}
-
-
-function buildWalkPoints(erosionPoints, gate, baseContext) {
-    // reads the direction bitmask data and create points for chunk grid
-    const { source, target, direction, isOutflow } = gate
-    let currentPoint = source
-    let prevPoint = source
-    const context = {...baseContext, erosionPoints}
-    let maxIter = 1000  // avoid infinite loops
-    while (true || maxIter > 0) {
-        prevPoint = currentPoint
-        erosionPoints.add(prevPoint)
-        currentPoint = getNextPoint(currentPoint, target, context)
-        --maxIter
-        // console.log(maxIter, direction.name, prevPoint, ' => ', currentPoint, ' => ', target)
-        try {
-            if (Point.equals(currentPoint, target)) {
-                erosionPoints.add(currentPoint)
-                break
-            }
-        } catch (error) {
-            console.log('ERROR', direction.name, currentPoint, target)
-            return
-        }
-    }
-}
-
-
-function getNextPoint(source, target, context) {
-    const { chunkRect } = context
-    const [sx, sy] = source
-    const [tx, ty] = target
-    const candidates = []
-    const add = (direction) => {
-        const candidate = Point.atDirection(source, direction)
-        const isEdge = chunkRect.isEdge(candidate)
-        const isTarget = Point.equals(candidate, target)
-        if (isTarget || ! isEdge)
-            candidates.push(candidate)
-    }
-    if (sx < tx) add(Direction.EAST)
-    if (sx > tx) add(Direction.WEST)
-    if (sy < ty) add(Direction.SOUTH)
-    if (sy > ty) add(Direction.NORTH)
-    if (sx < tx && sy < ty) add(Direction.SOUTHEAST)
-    if (sx > tx && sy < ty) add(Direction.SOUTHWEST)
-    if (sx < tx && sy > ty) add(Direction.NORTHEAST)
-    if (sx > tx && sy > ty) add(Direction.NORTHWEST)
-    return Random.choiceFrom(candidates)
 }
 
 

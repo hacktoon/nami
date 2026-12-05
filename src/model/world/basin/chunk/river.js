@@ -93,3 +93,69 @@ function getNextPoint(source, target, context) {
     return Random.choiceFrom(candidates)
 }
 
+
+
+
+// export function buildErosionPoints_old(routes, context) {
+//     // reads the direction bitmask data and create points for chunk grid
+//     const { world, chunkRect, worldPoint } = context
+//     const gateMap = new Map(routes.map(gate => [gate.direction.id, gate]))
+//     const erosionPoints = new PointSet(chunkRect)
+//     const basin = world.basin.get(worldPoint)
+//     for (let direction of basin.directions) {
+//         const gate = gateMap.get(direction.id)
+//         buildWalkPoints(erosionPoints, gate, context)
+//     }
+//     return erosionPoints
+// }
+
+
+// function buildWalkPoints(erosionPoints, gate, baseContext) {
+//     // reads the direction bitmask data and create points for chunk grid
+//     const { source, target, direction, isOutflow } = gate
+//     let currentPoint = source
+//     let prevPoint = source
+//     const context = {...baseContext, erosionPoints}
+//     let maxIter = 1000  // avoid infinite loops
+//     while (true || maxIter > 0) {
+//         prevPoint = currentPoint
+//         erosionPoints.add(prevPoint)
+//         currentPoint = getNextPoint(currentPoint, target, context)
+//         --maxIter
+//         // console.log(maxIter, direction.name, prevPoint, ' => ', currentPoint, ' => ', target)
+//         try {
+//             if (Point.equals(currentPoint, target)) {
+//                 erosionPoints.add(currentPoint)
+//                 break
+//             }
+//         } catch (error) {
+//             console.log('ERROR', direction.name, currentPoint, target)
+//             return
+//         }
+//     }
+// }
+
+
+// function getNextPoint(source, target, context) {
+//     const { chunkRect } = context
+//     const [sx, sy] = source
+//     const [tx, ty] = target
+//     const candidates = []
+//     const add = (direction) => {
+//         const candidate = Point.atDirection(source, direction)
+//         const isEdge = chunkRect.isEdge(candidate)
+//         const isTarget = Point.equals(candidate, target)
+//         if (isTarget || ! isEdge)
+//             candidates.push(candidate)
+//     }
+//     if (sx < tx) add(Direction.EAST)
+//     if (sx > tx) add(Direction.WEST)
+//     if (sy < ty) add(Direction.SOUTH)
+//     if (sy > ty) add(Direction.NORTH)
+//     if (sx < tx && sy < ty) add(Direction.SOUTHEAST)
+//     if (sx > tx && sy < ty) add(Direction.SOUTHWEST)
+//     if (sx < tx && sy > ty) add(Direction.NORTHEAST)
+//     if (sx > tx && sy > ty) add(Direction.NORTHWEST)
+//     return Random.choiceFrom(candidates)
+// }
+
